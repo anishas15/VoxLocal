@@ -58,5 +58,20 @@ int main() {
     std::cout << "Speech from " << first * 0.02 << " to "
               << (last + 1) * 0.02 << " seconds\n";
 
+    std::size_t width = rate / 40;  // 25 ms
+    std::size_t hop = rate / 100;   // 10 ms
+    std::size_t begin = first * frame, end = (last + 1) * frame;
+    const double pi = std::acos(-1.0);
+    std::vector<std::vector<double>> slices;
 
+    for (std::size_t i = begin; i + width <= end; i += hop) {
+        std::vector<double> slice(width);
+        for (std::size_t n = 0; n < width; ++n) {
+            double fade = 0.54 - 0.46 * std::cos(2 * pi * n / (width - 1));
+            slice[n] = samples[i + n] * fade;
+        }
+        slices.push_back(slice);
+    }
+
+    std::cout << "Slices: " << slices.size() << "\n";
 }
