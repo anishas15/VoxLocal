@@ -3,6 +3,8 @@
 #include <fstream>
 #include <iostream>
 #include <vector>
+#include <algorithm>
+#include <cmath>
 
 int main() {
     std::ifstream file("recordings/water_1.wav", std::ios::binary);
@@ -36,4 +38,25 @@ int main() {
     }
     std::cout << "Sample rate: " << rate << " Hz\n";
     std::cout << "Length: " << double(samples.size()) / rate << " seconds\n";
+
+    std::size_t frame = rate / 50;  // 20 ms
+    std::vector<double> loudness;
+    for (std::size_t i = 0; i + frame <= samples.size(); i += frame) {
+        double sum = 0;
+        for (std::size_t j = i; j < i + frame; ++j)
+            sum += double(samples[j]) * samples[j];
+        loudness.push_back(std::sqrt(sum / frame));
+    }
+    if (loudness.empty()) return 1;
+
+    // Anything under 10% of the loudest slice counts as silence
+    double limit = 0.1 * *std::max_element(loudness.begin(), loudness.end());
+    std::size_t first = 0, last = loudness.size() - 1;
+    while (loudness[first] < limit) ++first;
+    while (loudness[last] < limit) --last;
+
+    std::cout << "Speech from " << first * 0.02 << " to "
+              << (last + 1) * 0.02 << " seconds\n";
+
+
 }
