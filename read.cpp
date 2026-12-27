@@ -74,6 +74,7 @@ int main() {
     }
 
     std::cout << "Slices: " << slices.size() << "\n";
+
         const int N = 512;
     std::vector<std::vector<double>> spectra;
 
@@ -91,9 +92,34 @@ int main() {
         spectra.push_back(power);
     }
     if (spectra.empty()) return 1;
+    
+    const int bands = 26;
+    double topMel = 2595 * std::log10(1 + (rate / 2.0) / 700);
 
-    const auto& middle = spectra[spectra.size() / 2];
-    auto peak = std::max_element(middle.begin(), middle.end()) - middle.begin();
-    std::cout << "Strongest frequency in the middle slice: "
-              << peak * rate / N << " Hz\n";
+    std::vector<int> edge(bands + 2);
+    for (int i = 0; i < bands + 2; ++i) {
+        double mel = topMel * i / (bands + 1);
+        double hz = 700 * (std::pow(10, mel / 2595) - 1);
+        edge[i] = int((N + 1) * hz / rate);
+    }
+
+    std::vector<std::vector<double>> melSlices;
+    for (const auto& power : spectra) {
+        std::vector<double> energy(bands);
+        for (int b = 0; b < bands; ++b) {
+            double sum = 0;
+            // Each band is a triangle: rises to its centre, then falls
+            for (int k = edge[b]; k < edge[b + 1]; ++k)
+                sum += power[k] * (k - edge[b]) / (edge[b + 1] - edge[b]);
+            for (int k = edge[b + 1]; k < edge[b + 2]; ++k)
+                sum += power[k] * (edge[b + 2] - k) / (edge[b + 2] - edge[b + 1]);
+            energy[b] = std::log(sum + 1e-10);
+        }
+        melSlices.push_back(energy);
+    }
+
+    std::cout << "Mel: " << melSlices.size() << " slices x " << bands << " bands\n";
+
+
+
 }
