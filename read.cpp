@@ -120,6 +120,18 @@ int main() {
 
     std::cout << "Mel: " << melSlices.size() << " slices x " << bands << " bands\n";
 
+    std::vector<std::vector<double>> mfcc;
+    for (const auto& energy : melSlices) {
+        std::vector<double> numbers(13);
+        for (int c = 0; c < 13; ++c)
+            for (int b = 0; b < bands; ++b)
+                numbers[c] += energy[b] * std::cos(pi * c * (b + 0.5) / bands);
+        mfcc.push_back(numbers);
+    }
 
+    std::cout << "MFCC: " << mfcc.size() << " slices x 13 numbers\n";
+    std::cout << "Middle slice:";
+    for (double value : mfcc[mfcc.size() / 2]) std::cout << " " << value;
+    std::cout << "\n";
 
 }
