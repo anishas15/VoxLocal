@@ -6,6 +6,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <cstdlib>
+#include <map>
 
 using Features = std::vector<std::vector<double>>;
 const double pi = std::acos(-1.0);
@@ -102,12 +104,25 @@ double distance(const Features& a, const Features& b) {
         }
     return d[a.size()][b.size()] / (a.size() + b.size());
 }
+void speak(const std::string& guess) {
+    std::map<std::string, std::string> sentences = {
+        {"water", "I need water"}, {"help", "Help me"},
+        {"thanks", "Thank you"}, {"hungry", "I am hungry"},
+        {"family", "Call my family"}};
+    if (!sentences.count(guess)) return;
 
+    std::string command = "powershell -NoProfile -Command \""
+        "Add-Type -AssemblyName System.Speech; "
+        "(New-Object System.Speech.Synthesis.SpeechSynthesizer)"
+        ".Speak('" + sentences[guess] + "')\"";
+    std::system(command.c_str());
+}
 int main() {
     std::vector<std::string> phrases = {"water", "help", "thanks", "hungry", "family"};
 
     for (const auto& actual : phrases) {
         Features test = features("recordings/" + actual + "_4.wav");
+                
         if (test.empty()) continue;
 
         std::string guess = "nothing";
@@ -120,5 +135,6 @@ int main() {
                 if (d < best) { best = d; guess = phrase; }
             }
         std::cout << actual << "_4 -> " << guess << " (distance " << best << ")\n";
+            speak(guess);
     }
 }
