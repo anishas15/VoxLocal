@@ -74,4 +74,26 @@ int main() {
     }
 
     std::cout << "Slices: " << slices.size() << "\n";
+        const int N = 512;
+    std::vector<std::vector<double>> spectra;
+
+    for (const auto& slice : slices) {
+        std::vector<double> power(N / 2 + 1);
+        for (int k = 0; k <= N / 2; ++k) {
+            double re = 0, im = 0;
+            for (std::size_t n = 0; n < slice.size(); ++n) {
+                double angle = 2 * pi * k * n / N;
+                re += slice[n] * std::cos(angle);
+                im -= slice[n] * std::sin(angle);
+            }
+            power[k] = (re * re + im * im) / N;
+        }
+        spectra.push_back(power);
+    }
+    if (spectra.empty()) return 1;
+
+    const auto& middle = spectra[spectra.size() / 2];
+    auto peak = std::max_element(middle.begin(), middle.end()) - middle.begin();
+    std::cout << "Strongest frequency in the middle slice: "
+              << peak * rate / N << " Hz\n";
 }
