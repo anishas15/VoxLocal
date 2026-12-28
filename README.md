@@ -17,15 +17,17 @@ Takes 1 to 3 are examples and take 4 is the test.
 ```
 g++ record.cpp -o record.exe -lwinmm
 .\record.exe
-g++ -O2 match.cpp -o match.exe
+g++ -O2 match.cpp -o match.exe -lwinmm
 .\match.exe
+.\match.exe live
 ```
 
 ## Results so far
-Both test recordings matched correctly, with 2 phrases from one speaker.
-This is too small a test to measure accuracy.
+5 of 5 saved test recordings matched correctly (one speaker, one test per phrase).
+This is too small a test to measure real-world accuracy.
 
 ## Limitations
 - Not yet tested with people who have dysarthria
-- Always picks the closest phrase, even for unknown ones
-- Works on saved recordings, not live speech yet
+- Live mode needs Enter pressed to start and stop
+- Live mode is less reliable than the saved tests
+- Rejection of unknown phrases is basic and not yet tuned
