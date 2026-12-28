@@ -134,6 +134,8 @@ int main() {
                 double d = distance(test, example);
                 if (d < best) { best = d; guess = phrase; }
             }
+                    // Too far from every example
+        if (best > 14) guess = "not sure";
         std::cout << actual << "_4 -> " << guess << " (distance " << best << ")\n";
             speak(guess);
     }
