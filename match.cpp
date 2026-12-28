@@ -8,6 +8,11 @@
 #include <vector>
 #include <cstdlib>
 #include <map>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <mmsystem.h>
 
 using Features = std::vector<std::vector<double>>;
 const double pi = std::acos(-1.0);
@@ -117,8 +122,38 @@ void speak(const std::string& guess) {
         ".Speak('" + sentences[guess] + "')\"";
     std::system(command.c_str());
 }
-int main() {
+void live(const std::vector<std::string>& phrases) {
+    std::string line;
+    mciSendStringA("open new type waveaudio alias mic", NULL, 0, NULL);
+    mciSendStringA("set mic bitspersample 16 channels 1 samplespersec 16000 "
+                   "bytespersec 32000 alignment 2", NULL, 0, NULL);
+    std::cout << "Press Enter, speak, then press Enter again";
+    std::getline(std::cin, line);
+    mciSendStringA("record mic", NULL, 0, NULL);
+    std::getline(std::cin, line);
+    mciSendStringA("stop mic", NULL, 0, NULL);
+    mciSendStringA("save mic recordings\\live.wav", NULL, 0, NULL);
+    mciSendStringA("close mic", NULL, 0, NULL);
+
+    Features test = features("recordings/live.wav");
+    if (test.empty()) { std::cout << "No audio\n"; return; }
+
+    std::string guess = "not sure";
+    double best = 1e18;
+    for (const auto& phrase : phrases)
+        for (int take = 1; take <= 3; ++take) {
+            Features example = features("recordings/" + phrase + "_" + std::to_string(take) + ".wav");
+            if (example.empty()) continue;
+            double d = distance(test, example);
+            if (d < best) { best = d; guess = phrase; }
+        }
+    if (best > 14) guess = "not sure";
+    std::cout << "I heard: " << guess << " (distance " << best << ")\n";
+    speak(guess);
+}
+int main(int argc, char* argv[]) {
     std::vector<std::string> phrases = {"water", "help", "thanks", "hungry", "family"};
+        if (argc > 1) { live(phrases); return 0; }
 
     for (const auto& actual : phrases) {
         Features test = features("recordings/" + actual + "_4.wav");
